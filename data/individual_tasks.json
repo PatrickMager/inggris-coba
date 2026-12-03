@@ -112,5 +112,13 @@
         "sumber_link": "drive",
         "tanggal_upload": "2026-11-05",
         "student_id": "std_007"
+    },
+    {
+        "id": "it_015",
+        "judul_tugas": "Writing test",
+        "link_tugas": "https://drive.google.com/file/d/1JcAGaD87oKMHvwlOdnjBkmgbGmptiZm8/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-03",
+        "student_id": "std_009"
     }
 ]
