@@ -141,5 +141,13 @@
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-03",
         "student_id": "std_012"
+    },
+    {
+        "id": "it_018",
+        "judul_tugas": "writing tes",
+        "link_tugas": "https://drive.google.com/file/d/1Z-_r5xdfhhKmWcU5cL0a54e9wh9i7mWJ/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-03",
+        "student_id": "std_008"
     }
 ]
