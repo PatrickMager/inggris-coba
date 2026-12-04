@@ -77,6 +77,16 @@
             "pathIcon": "",
             "teksTombol": "Open",
             "linkTugas": "https://drive.google.com/file/d/1d5Ev7iMX0wPJRJht3HP5blGCZ3FN_LYg/preview"
+        },
+        {
+            "id": "it_020",
+            "judul": "Interview",
+            "deskripsi": "",
+            "deskripsiAlignment": "text-justify",
+            "kategoriIkon": "video",
+            "pathIcon": "",
+            "teksTombol": "Open Video",
+            "linkTugas": "https://drive.google.com/file/d/1O-WYdnGigMskHcWgg7q5cOnLiioilaxv/preview"
         }
     ],
     "kontak": [
