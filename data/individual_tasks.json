@@ -149,5 +149,13 @@
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-03",
         "student_id": "std_008"
+    },
+    {
+        "id": "it_019",
+        "judul_tugas": "Interview",
+        "link_tugas": "https://drive.google.com/file/d/1f1odljlTwFQSD00eCX2T_MmAja2Zsprw/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-04",
+        "student_id": "std_008"
     }
 ]
