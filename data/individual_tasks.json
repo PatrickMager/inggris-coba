@@ -170,5 +170,13 @@
         "deskripsiAlignment": "text-justify",
         "deskripsi": "",
         "pathIcon": ""
+    },
+    {
+        "id": "it_021",
+        "judul_tugas": "Job Interview",
+        "link_tugas": "https://drive.google.com/file/d/1R_jf-D0N5EtuHhvMkU94QBXqrWbdAkw_/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-04",
+        "student_id": "std_007"
     }
 ]
