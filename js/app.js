@@ -255,8 +255,8 @@
         // dengan fallback otomatis ke static JSON repositori jika server sedang offline.
         if (isStaticFrontend) {
             return [
-                FEBRIAN_BASE_URL + '/api/data.php',
-                PURELOGIC_BASE_URL + '/api/data.php'
+                PURELOGIC_BASE_URL + '/api/data.php',
+                FEBRIAN_BASE_URL + '/api/data.php'
             ];
         }
 
@@ -279,15 +279,15 @@
 
         if (hostname.includes('purelogic.my.id')) {
             return [
-                (typeof window !== 'undefined' && window.location ? window.location.origin : FEBRIAN_BASE_URL) + '/api/data.php',
-                FEBRIAN_BASE_URL + '/api/data.php',
-                PURELOGIC_BASE_URL + '/api/data.php'
+                (typeof window !== 'undefined' && window.location ? window.location.origin : PURELOGIC_BASE_URL) + '/api/data.php',
+                PURELOGIC_BASE_URL + '/api/data.php',
+                FEBRIAN_BASE_URL + '/api/data.php'
             ];
         }
 
         return [
-            FEBRIAN_BASE_URL + '/api/data.php',
-            PURELOGIC_BASE_URL + '/api/data.php'
+            PURELOGIC_BASE_URL + '/api/data.php',
+            FEBRIAN_BASE_URL + '/api/data.php'
         ];
     }
 
@@ -402,9 +402,9 @@
         if (cleanName.startsWith('/data/') || cleanName.startsWith('data/') || cleanName.startsWith('history school/') || cleanName.startsWith('/history school/')) {
             const rel = cleanName.startsWith('history school') ? ('data/febrian-alfarizzi/' + cleanName.replace(/^\/+/, '')) : cleanName.replace(/^\/+/, '');
             const candidates = [
-                FEBRIAN_BASE_URL + '/' + rel,
+                PURELOGIC_BASE_URL + '/' + rel,
                 getAppBaseUrl() + rel,
-                PURELOGIC_BASE_URL + '/' + rel
+                FEBRIAN_BASE_URL + '/' + rel
             ];
             const step = parseInt(img.dataset.fallbackStep || '0', 10);
             for (let i = step; i < candidates.length; i++) {
@@ -426,9 +426,9 @@
 
         const step = parseInt(img.dataset.fallbackStep || '0', 10);
         const candidates = [
-            FEBRIAN_BASE_URL + '/uploads/images/' + cleanName,
-            getAppBaseUrl() + 'uploads/images/' + cleanName,
             PURELOGIC_BASE_URL + '/uploads/images/' + cleanName,
+            getAppBaseUrl() + 'uploads/images/' + cleanName,
+            FEBRIAN_BASE_URL + '/uploads/images/' + cleanName,
             AZURE_BASE_URL + '/uploads/images/' + cleanName
         ];
 
@@ -475,7 +475,7 @@
                         let upUrl = 'uploads/images/';
                         let bOrigin = '';
                         if (!isLocal) {
-                            bOrigin = (json.base_url || FEBRIAN_BASE_URL).replace(/^http:\/\//, 'https://');
+                            bOrigin = (json.base_url || PURELOGIC_BASE_URL).replace(/^http:\/\//, 'https://');
                             upUrl = json.uploads_url || (bOrigin + '/uploads/images/');
                             if (upUrl.startsWith('http://')) {
                                 upUrl = upUrl.replace(/^http:\/\//, 'https://');
@@ -489,7 +489,7 @@
                             applyFebrianPortfolioSchoolSync(studentsList, json.data.febrian_portfolio);
                         } else {
                             try {
-                                const pOrigin = bOrigin || FEBRIAN_BASE_URL;
+                                const pOrigin = bOrigin || PURELOGIC_BASE_URL;
                                 const pCtrl = new AbortController();
                                 const pTid = setTimeout(() => pCtrl.abort(), 2000);
                                 const pRes = await fetch(pOrigin + '/data/febrian-alfarizzi/portfolio_data.json?_=' + ts, { signal: pCtrl.signal, cache: 'no-store' });
