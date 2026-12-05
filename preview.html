@@ -109,10 +109,15 @@
     </main>
 
     <script>
+        const PURELOGIC_API_BASE = 'https://fluxengineers.purelogic.my.id';
+        const FEBRIAN_API_BASE = 'https://febrian.purelogic.my.id';
+
         function handleGoBack() {
             const params = new URLSearchParams(window.location.search);
             const taskType = params.get('type') || 'group';
-            const fallbackUrl = (taskType === 'individual') ? (window.currentTaskStudentId ? ('detail.html?id=' + encodeURIComponent(window.currentTaskStudentId)) : 'index.html') : 'group_tasks.html';
+            const fallbackUrl = (taskType === 'individual')
+                ? (window.currentTaskStudentId ? ('detail.html?id=' + encodeURIComponent(window.currentTaskStudentId)) : 'index.html')
+                : 'group_tasks.html';
 
             if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
                 window.history.back();
@@ -128,31 +133,226 @@
             }
         }
 
+        function getAppBaseUrl() {
+            try {
+                const loc = window.location;
+                let path = loc.pathname || '';
+                if (!path.endsWith('/')) {
+                    const lastSlash = path.lastIndexOf('/');
+                    path = lastSlash >= 0 ? path.substring(0, lastSlash + 1) : '/';
+                }
+                return loc.origin + path;
+            } catch (e) {
+                return './';
+            }
+        }
+
+        function getTaskApiEndpoints() {
+            const hostname = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+            const isStaticFrontend = hostname.includes('github.io') ||
+                                     hostname.includes('vercel.app') ||
+                                     hostname.includes('netlify.app') ||
+                                     hostname.includes('pages.dev');
+            if (isStaticFrontend) {
+                return [
+                    PURELOGIC_API_BASE + '/api/data.php?type=tasks',
+                    FEBRIAN_API_BASE + '/api/data.php?type=tasks'
+                ];
+            }
+
+            const isLocalHost = hostname === '127.0.0.1' ||
+                                hostname === 'localhost' ||
+                                hostname === '0.0.0.0' ||
+                                hostname.startsWith('192.168.') ||
+                                hostname.startsWith('10.') ||
+                                hostname.startsWith('172.');
+            if (isLocalHost) {
+                return [
+                    window.location.origin + '/api/data.php?type=tasks',
+                    'http://127.0.0.1:8000/api/data.php?type=tasks',
+                    'http://localhost:8000/api/data.php?type=tasks',
+                    PURELOGIC_API_BASE + '/api/data.php?type=tasks'
+                ];
+            }
+
+            if (hostname.includes('purelogic.my.id')) {
+                return [
+                    window.location.origin + '/api/data.php?type=tasks',
+                    PURELOGIC_API_BASE + '/api/data.php?type=tasks'
+                ];
+            }
+
+            return [
+                PURELOGIC_API_BASE + '/api/data.php?type=tasks',
+                FEBRIAN_API_BASE + '/api/data.php?type=tasks'
+            ];
+        }
+
+        function sanitizeExternalUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return '';
+            let str = rawUrl.trim();
+            if (!str) return '';
+
+            if (/<iframe/i.test(str)) {
+                const srcMatch = str.match(/\bsrc=["']([^"']+)["']/i);
+                if (srcMatch && srcMatch[1]) {
+                    str = srcMatch[1].trim();
+                }
+            }
+
+            if (/^(?:javascript|data|vbscript|file):/i.test(str)) {
+                return '';
+            }
+
+            if (!/^https?:\/\//i.test(str)) {
+                str = 'https://' + str.replace(/^\/+/, '');
+            }
+
+            try {
+                const parsed = new URL(str);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                    return '';
+                }
+                return parsed.href;
+            } catch (e) {
+                return '';
+            }
+        }
+
         function parseDriveUrl(url) {
-            if (!url) return null;
-            const str = url.trim();
-            const driveMatch = str.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/id=([a-zA-Z0-9_-]+)/);
-            if (driveMatch) {
-                const fid = driveMatch[1];
+            const str = sanitizeExternalUrl(url);
+            if (!str) return null;
+
+            const driveFileMatch = str.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/i);
+            if (driveFileMatch) {
+                const fid = driveFileMatch[1];
                 return {
                     provider: 'Google Drive',
                     embedUrl: 'https://drive.google.com/file/d/' + fid + '/preview',
                     rawUrl: str
                 };
             }
-            const ytMatch = str.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([a-zA-Z0-9_-]+)/);
-            if (ytMatch) {
+
+            const docsMatch = str.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/i);
+            if (docsMatch) {
+                const docType = docsMatch[1].toLowerCase();
+                const fid = docsMatch[2];
+                const labelMap = {
+                    document: 'Google Docs',
+                    presentation: 'Google Slides',
+                    spreadsheets: 'Google Sheets'
+                };
                 return {
-                    provider: 'YouTube',
-                    embedUrl: 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '?autoplay=1&rel=0',
+                    provider: labelMap[docType] || 'Google Docs',
+                    embedUrl: 'https://docs.google.com/' + docType + '/d/' + fid + '/preview',
                     rawUrl: str
                 };
             }
+
+            const folderMatch = str.match(/drive\.google\.com\/drive\/folders\/([a-zA-Z0-9_-]+)/i);
+            if (folderMatch) {
+                return {
+                    provider: 'Google Drive Folder',
+                    embedUrl: 'https://drive.google.com/embeddedfolderview?id=' + folderMatch[1] + '#list',
+                    rawUrl: str
+                };
+            }
+
+            const ytMatch = str.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/i);
+            if (ytMatch) {
+                return {
+                    provider: 'YouTube',
+                    embedUrl: 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '?autoplay=0&rel=0',
+                    rawUrl: str
+                };
+            }
+
             return {
                 provider: 'Cloud Document',
                 embedUrl: str,
                 rawUrl: str
             };
+        }
+
+        function pickTaskFromLists(taskId, taskType, indList, grpList) {
+            const primary = (taskType === 'individual') ? indList : grpList;
+            const secondary = (taskType === 'individual') ? grpList : indList;
+            if (Array.isArray(primary)) {
+                const found = primary.find(t => t && t.id === taskId);
+                if (found) return found;
+            }
+            if (Array.isArray(secondary)) {
+                const found = secondary.find(t => t && t.id === taskId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        async function fetchTaskFromLiveApi(taskId, taskType) {
+            const ts = Date.now();
+            const endpoints = getTaskApiEndpoints();
+            for (const ep of endpoints) {
+                try {
+                    const controller = new AbortController();
+                    const isLocalEp = ep.includes('127.0.0.1') || ep.includes('localhost');
+                    const timeoutMs = isLocalEp ? 2000 : (ep.startsWith(PURELOGIC_API_BASE) ? 8000 : 3500);
+                    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+                    const sep = ep.includes('?') ? '&' : '?';
+                    const res = await fetch(ep + sep + '_=' + ts, { signal: controller.signal, cache: 'no-store' });
+                    clearTimeout(timeoutId);
+                    if (!res.ok) continue;
+
+                    const json = await res.json();
+                    if (json && json.status === 'success' && json.data) {
+                        const indList = Array.isArray(json.data.individual_tasks) ? json.data.individual_tasks : [];
+                        const grpList = Array.isArray(json.data.group_tasks) ? json.data.group_tasks : [];
+                        try {
+                            if (indList.length > 0) localStorage.setItem('individual_tasks_cache', JSON.stringify(indList));
+                            if (grpList.length > 0) localStorage.setItem('group_tasks_cache', JSON.stringify(grpList));
+                        } catch (e) {}
+
+                        const found = pickTaskFromLists(taskId, taskType, indList, grpList);
+                        if (found) return found;
+                    }
+                } catch (e) {
+                    // Lanjut ke endpoint berikutnya
+                }
+            }
+            return null;
+        }
+
+        function findTaskInLocalStorage(taskId, taskType) {
+            try {
+                const indRaw = localStorage.getItem('individual_tasks_cache');
+                const grpRaw = localStorage.getItem('group_tasks_cache');
+                const indList = indRaw ? JSON.parse(indRaw) : [];
+                const grpList = grpRaw ? JSON.parse(grpRaw) : [];
+                return pickTaskFromLists(taskId, taskType, indList, grpList);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function fetchTaskFromStaticJson(taskId, taskType) {
+            const base = getAppBaseUrl();
+            const primaryFile = (taskType === 'individual') ? 'data/individual_tasks.json' : 'data/group_tasks.json';
+            const secondaryFile = (taskType === 'individual') ? 'data/group_tasks.json' : 'data/individual_tasks.json';
+
+            for (const jsonFile of [primaryFile, secondaryFile]) {
+                try {
+                    const res = await fetch(base + jsonFile + '?_=' + Date.now(), { cache: 'no-store' });
+                    if (res.ok) {
+                        const tasks = await res.json();
+                        if (Array.isArray(tasks)) {
+                            const found = tasks.find(t => t && t.id === taskId);
+                            if (found) return found;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Gagal memuat task JSON statis:', jsonFile, e);
+                }
+            }
+            return null;
         }
 
         async function initPreview() {
@@ -167,52 +367,76 @@
             const iframeEl = document.getElementById('preview-iframe');
             const extLinkEl = document.getElementById('external-link');
             const loadingEl = document.getElementById('loading-state');
+            let hasLoadedDocument = false;
 
             iframeEl.onload = function() {
+                if (!hasLoadedDocument) return;
                 if (loadingEl) {
                     loadingEl.style.opacity = '0';
                     setTimeout(() => { loadingEl.style.display = 'none'; }, 300);
                 }
             };
 
-            // 1. Jika URL diberikan langsung via parameter
-            if (rawUrl) {
-                const parsed = parseDriveUrl(rawUrl);
-                titleEl.textContent = titleParam || 'Task Preview';
+            function renderTaskPreview(title, targetUrl, studentId) {
+                const parsed = parseDriveUrl(targetUrl);
+                if (!parsed) return false;
+
+                window.currentTaskStudentId = studentId || '';
+                titleEl.textContent = title || 'Task Preview';
                 badgeEl.textContent = parsed.provider;
                 extLinkEl.href = parsed.rawUrl;
+                extLinkEl.classList.remove('hidden');
+                hasLoadedDocument = true;
                 iframeEl.src = parsed.embedUrl;
-                document.title = (titleParam || 'Pratinjau') + ' - English Dashboard';
-                return;
+                document.title = (title || 'Pratinjau') + ' - English Dashboard';
+                return true;
             }
 
-            // 2. Jika Task ID diberikan, cari dari JSON
-            if (taskId) {
-                try {
-                    const jsonFile = (taskType === 'individual') ? 'data/individual_tasks.json' : 'data/group_tasks.json';
-                    const res = await fetch(jsonFile + '?_=' + Date.now());
-                    if (res.ok) {
-                        const tasks = await res.json();
-                        const task = tasks.find(t => t.id === taskId);
-                        if (task) {
-                            const parsed = parseDriveUrl(task.link_tugas);
-                            titleEl.textContent = task.judul_tugas || 'Task Preview';
-                            badgeEl.textContent = parsed.provider;
-                            extLinkEl.href = parsed.rawUrl;
-                            iframeEl.src = parsed.embedUrl;
-                            document.title = task.judul_tugas + ' - English Dashboard';
-                            return;
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Gagal memuat task JSON:', e);
+            function showPreviewError(message) {
+                hasLoadedDocument = false;
+                iframeEl.onload = null;
+                iframeEl.src = 'about:blank';
+                titleEl.textContent = 'Berkas Dokumen Tugas';
+                badgeEl.textContent = 'Tidak Ditemukan';
+                extLinkEl.href = '#';
+                extLinkEl.classList.add('hidden');
+                if (loadingEl) {
+                    loadingEl.style.display = 'flex';
+                    loadingEl.style.opacity = '1';
+                    loadingEl.innerHTML =
+                        '<div class="max-w-sm text-center px-6">' +
+                        '<p class="text-sm text-rose-400 font-bold mb-2">' + message + '</p>' +
+                        '<p class="text-xs text-slate-400 mb-4">Pastikan koneksi internet aktif atau coba muat ulang halaman.</p>' +
+                        '<div class="flex items-center justify-center gap-2">' +
+                        '<button type="button" onclick="window.location.reload()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">Muat Ulang</button>' +
+                        '<button type="button" onclick="handleGoBack()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer transition">Kembali</button>' +
+                        '</div></div>';
                 }
             }
 
-            // Fallback jika tidak ada data
-            titleEl.textContent = 'Berkas Dokumen Tugas';
-            iframeEl.src = 'about:blank';
-            if (loadingEl) loadingEl.innerHTML = '<p class="text-sm text-rose-400 font-bold">Berkas tidak ditemukan atau tautan tidak valid.</p>';
+            // 1. Jika URL diberikan langsung via parameter
+            if (rawUrl) {
+                if (renderTaskPreview(titleParam || 'Task Preview', rawUrl, '')) {
+                    return;
+                }
+            }
+
+            // 2. Jika Task ID diberikan: prioritaskan Live API -> localStorage cache -> Static JSON fallback
+            if (taskId) {
+                let task = await fetchTaskFromLiveApi(taskId, taskType);
+                if (!task) {
+                    task = findTaskInLocalStorage(taskId, taskType);
+                }
+                if (!task) {
+                    task = await fetchTaskFromStaticJson(taskId, taskType);
+                }
+
+                if (task && renderTaskPreview(task.judul_tugas || 'Task Preview', task.link_tugas, task.student_id || '')) {
+                    return;
+                }
+            }
+
+            showPreviewError('Berkas tidak ditemukan atau tautan tidak valid.');
         }
 
         document.addEventListener('DOMContentLoaded', initPreview);
