@@ -1,7 +1,7 @@
 [
     {
         "id": "it_001",
-        "judul_tugas": "Presentasi",
+        "judul_tugas": "Presentasi Pedro",
         "link_tugas": "https://drive.google.com/file/d/14UYn9CfXA0T0HK5TuyGaRO433v0r7PbO/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-10-16",
@@ -9,7 +9,7 @@
     },
     {
         "id": "it_002",
-        "judul_tugas": "Curriculum Vitae",
+        "judul_tugas": "Curriculum Vitae Pedro",
         "link_tugas": "https://drive.google.com/file/d/18lPlYveHc_EDNiW922sDsltTWKBSAFgx/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-10-29",
@@ -25,7 +25,7 @@
     },
     {
         "id": "it_004",
-        "judul_tugas": "Challenging",
+        "judul_tugas": "Challenging Fahreza",
         "link_tugas": "https://drive.google.com/file/d/1MNFE0zpcDt-ij4Yu6YAf2-nRpAnBgqpx/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-10-09",
@@ -91,7 +91,7 @@
     },
     {
         "id": "it_012",
-        "judul_tugas": "Bisnis Email Nisa",
+        "judul_tugas": "Bisnis Email Khoirun Nisa",
         "link_tugas": "https://drive.google.com/file/d/12Jfnc3DGWF4GRGPljphOvhjcMjMurZEs/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-11-05",
@@ -115,7 +115,7 @@
     },
     {
         "id": "it_015",
-        "judul_tugas": "Writing test",
+        "judul_tugas": "Writing test Fahreza",
         "link_tugas": "https://drive.google.com/file/d/1JcAGaD87oKMHvwlOdnjBkmgbGmptiZm8/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-03",
@@ -123,7 +123,7 @@
     },
     {
         "id": "it_016",
-        "judul_tugas": "Writing test english",
+        "judul_tugas": "Writing test english febrian",
         "link_tugas": "https://drive.google.com/file/d/1d5Ev7iMX0wPJRJht3HP5blGCZ3FN_LYg/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-03",
@@ -144,7 +144,7 @@
     },
     {
         "id": "it_018",
-        "judul_tugas": "writing tes",
+        "judul_tugas": "Writing Tes Khoirun Nisa",
         "link_tugas": "https://drive.google.com/file/d/1Z-_r5xdfhhKmWcU5cL0a54e9wh9i7mWJ/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-03",
@@ -152,7 +152,7 @@
     },
     {
         "id": "it_019",
-        "judul_tugas": "Interview",
+        "judul_tugas": "Interview Khoirun Nisa",
         "link_tugas": "https://drive.google.com/file/d/1f1odljlTwFQSD00eCX2T_MmAja2Zsprw/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-04",
@@ -160,7 +160,7 @@
     },
     {
         "id": "it_020",
-        "judul_tugas": "Interview",
+        "judul_tugas": "Interview febrian",
         "link_tugas": "https://drive.google.com/file/d/1O-WYdnGigMskHcWgg7q5cOnLiioilaxv/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-04",
@@ -173,7 +173,7 @@
     },
     {
         "id": "it_021",
-        "judul_tugas": "Job Interview",
+        "judul_tugas": "Job Interview Pedro",
         "link_tugas": "https://drive.google.com/file/d/1R_jf-D0N5EtuHhvMkU94QBXqrWbdAkw_/preview",
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-04",
@@ -202,5 +202,37 @@
         "sumber_link": "drive",
         "tanggal_upload": "2026-12-04",
         "student_id": "std_012"
+    },
+    {
+        "id": "it_025",
+        "judul_tugas": "interview task Fahreza",
+        "link_tugas": "https://drive.google.com/file/d/1jfNI1lYuoCoxhCxtQMjwMk9WU2_Lq6DZ/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-04",
+        "student_id": "std_009"
+    },
+    {
+        "id": "it_026",
+        "judul_tugas": "Interview video Fahreza",
+        "link_tugas": "https://drive.google.com/file/d/1jfNI1lYuoCoxhCxtQMjwMk9WU2_Lq6DZ/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-04",
+        "student_id": "std_009"
+    },
+    {
+        "id": "it_027",
+        "judul_tugas": "Writing Test Pedro",
+        "link_tugas": "https://drive.google.com/file/d/1XufO0kTxHdMBbbLFOZdTDBuL5L6NkQHk/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-03",
+        "student_id": "std_007"
+    },
+    {
+        "id": "it_028",
+        "judul_tugas": "Interview Pasha",
+        "link_tugas": "https://drive.google.com/file/d/1n-sSiXyyBbuOqLCox2V5ju8Fd_i5TxGt/preview",
+        "sumber_link": "drive",
+        "tanggal_upload": "2026-12-06",
+        "student_id": "std_010"
     }
 ]
